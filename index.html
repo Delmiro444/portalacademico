@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal Académico</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+font-family:Arial,Helvetica,sans-serif;
+overflow-x:hidden;
+background:#fff;
+}
+
+/* LOADING */
+#loading-screen{
+position:fixed;
+inset:0;
+background:#086ada;
+color:white;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+z-index:9999;
+transition:1s;
+text-align:center;
+padding:20px;
+}
+.fade-out{opacity:0;pointer-events:none}
+
+#particles{
+position:absolute;
+inset:0;
+overflow:hidden;
+z-index:-1;
+}
+.particle{
+position:absolute;
+width:60px;
+height:6px;
+background:#38bdf3;
+border-radius:50%;
+animation:float linear infinite;
+}
+@keyframes float{
+from{transform:translateY(100vh)}
+to{transform:translateY(-100vh)}
+}
+
+.bar{
+width:90%;
+max-width:260px;
+height:12px;
+background:#222;
+border-radius:20px;
+overflow:hidden;
+margin-top:20px;
+}
+.progress{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,orangered,lime);
+}
+
+#percent{margin-top:12px}
+
+/* HEADER */
+.header{
+background:linear-gradient(90deg,orangered,rgb(16,80,219));
+padding:15px 5%;
+display:flex;
+justify-content:space-between;
+align-items:center;
+color:white;
+position:sticky;
+top:0;
+z-index:1000;
+flex-wrap:wrap;
+}
+.logo{font-size:1.4rem;font-weight:bold}
+
+/* NAV */
+nav ul{
+display:flex;
+gap:20px;
+list-style:none;
+}
+nav a{
+color:white;
+text-decoration:none;
+font-weight:bold;
+}
+
+/* HAMBURGER */
+#menu-toggle{
+display:none;
+background:none;
+border:none;
+font-size:28px;
+color:white;
+cursor:pointer;
+}
+
+/* HERO */
+.hero{
+height:60vh;
+min-height:300px;
+position:relative;
+overflow:hidden;
+}
+.hero img{
+position:absolute;
+width:100%;
+height:100%;
+object-fit:cover;
+opacity:0;
+transition:1s;
+}
+.hero img.active{opacity:1}
+
+/* DOTS */
+.dots{
+position:absolute;
+bottom:20px;
+left:50%;
+transform:translateX(-50%);
+display:flex;
+gap:10px;
+}
+.dot{
+width:12px;
+height:12px;
+background:white;
+opacity:.5;
+border-radius:50%;
+cursor:pointer;
+}
+.dot.active{opacity:1;background:orange}
+
+/* SECTION */
+section{
+padding:80px 5%;
+text-align:center;
+max-width:1100px;
+margin:auto;
+
+/* inicialmente invisível */
+opacity:0;
+transform:translateY(80px);
+transition:1s cubic-bezier(.17,.67,.3,1.3);
+}
+
+/* quando liberada pelo scroll */
+section.visible{
+opacity:1;
+transform:translateY(0);
+}
+
+section h1, section h2{
+margin-bottom:20px;
+}
+
+section p{
+text-align:justify;
+line-height:1.7;
+margin-top:10px;
+font-size:1rem;
+}
+
+section img{
+width:100%;
+max-width:500px;
+margin:25px auto;
+display:block;
+border-radius:10px;
+transition:1s;
+opacity:0;
+transform:scale(.95);
+}
+
+/* imagem também aparece com scroll */
+section.visible img{
+opacity:1;
+transform:scale(1);
+}
+
+/* TOP BUTTON */
+#scrollTopBtn{
+position:fixed;
+bottom:25px;
+right:25px;
+width:50px;
+height:50px;
+border:none;
+border-radius:50%;
+background:#0946ec;
+color:white;
+font-size:20px;
+display:none;
+cursor:pointer;
+box-shadow:0 4px 15px rgba(0,0,0,.3);
+}
+
+/* MOBILE MENU */
+@media(max-width:768px){
+
+#menu-toggle{display:block}
+
+nav{
+position:fixed;
+top:0;
+right:-100%;
+width:260px;
+height:100vh;
+background:white;
+padding-top:80px;
+transition:.4s;
+box-shadow:-5px 0 20px rgba(0,0,0,.2);
+}
+
+nav.active{right:0}
+
+nav ul{flex-direction:column}
+
+nav a{
+color:#333;
+display:block;
+padding:18px;
+}
+
+body.menu-open{overflow:hidden}
+
+.hero{height:50vh}
+}
+
+/* EXTRA SMALL */
+@media(max-width:480px){
+
+.logo{font-size:1.1rem}
+
+section{padding:60px 20px}
+
+section p{font-size:.95rem}
+
+.hero{height:45vh}
+
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading-screen">
+<div id="particles"></div>
+<h2 id="status">Iniciando sistema</h2>
+
+<div class="bar">
+<div class="progress" id="progress"></div>
+</div>
+
+<div id="percent">0%</div>
+</div>
+
+<div id="main" style="display:none;">
+
+<header class="header">
+<div class="logo">PORTAL ACADÉMICO</div>
+
+<button id="menu-toggle">
+<i class="fas fa-bars"></i>
+</button>
+
+<nav>
+<ul>
+<li><a href="#">Serviços</a></li>
+<li><a href="#">Documentação</a></li>
+<li><a href="#">Contacto</a></li>
+</ul>
+</nav>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+<img src="img1.jpg" class="active">
+<img src="img13.jpg">
+<img src="sala de aula.jpg">
+<div class="dots"></div>
+</div>
+
+<section>
+<h1>PORTAL ACADÉMICO</h1>
+<p>Solicite seus documentos académicos online de forma simples e rápida, acessa o nosso portal academico e facilita o seu procedimento sem precisares de cumprir filas enormes na secretária escolar.</p>
+<p>Chegou a hora de simplificar a sua vida académica. Com o portal online, você não precisa mais enfrentar filas, deslocações longas ou perda de tempo para saber como está o seu percurso escolar. Em poucos cliques, é possível consultar notas, documentos, declarações, certificados e todas as informações importantes sobre a sua vida académica — de forma rápida, segura e disponível 24 horas por dia.</p>
+</section>
+
+<section>
+<h1>Controla o seu estado academico a distância</h1>
+<img src="img5.jpg" alt="img5">
+<p>Este sistema foi criado para facilitar o seu dia a dia, dar mais autonomia e garantir que você tenha controlo total sobre os seus dados académicos, onde quer que esteja. Basta utilizar o seu número de matrícula e pronto: tudo o que precisa estará ao seu alcance.
+Não espere mais. Acesse agora o seu portal académico e descubra como é simples acompanhar o seu progresso sem precisar ir até a escola. O futuro é digital — e ele começa com um clique.</p>
+</section>
+
+<section>
+<h2>Tenha o controlo da sua documentação 100%</h2>
+<img src="img6.jpg" alt="img6">
+<p>Com o portal académico digital, os alunos passam a ter um acesso simples, rápido e moderno a todos os seus serviços escolares, sem precisar enfrentar filas longas na secretaria. É possível solicitar documentos, consultar dados e acompanhar tudo online com segurança e rapidez.
+O sistema funciona 24 horas por dia e pode ser acedido de qualquer lugar. Mais rapidez, mais controlo e zero filas.</p>
+</section>
+
+<button id="scrollTopBtn"><i class="fas fa-arrow-up"></i></button>
+
+</div>
+
+<script>
+/* PARTICLES */
+function createParticles(){
+const c=document.getElementById("particles");
+for(let i=0;i<60;i++){
+let p=document.createElement("div");
+p.className="particle";
+p.style.left=Math.random()*100+"%";
+p.style.animationDuration=(Math.random()*3+2)+"s";
+p.style.opacity=Math.random();
+c.appendChild(p);
+}
+}
+
+/* LOADING */
+const messages=["Iniciando sistema","Carregando scripts","Preparando interface","Buscando dados","Otimizando","Quase pronto"];
+
+function startLoading(){
+let val=0,idx=0;
+const prog=document.getElementById("progress");
+const per=document.getElementById("percent");
+const stat=document.getElementById("status");
+const screen=document.getElementById("loading-screen");
+const main=document.getElementById("main");
+
+const int=setInterval(()=>{
+val+=Math.random()*12;
+if(val>100)val=100;
+
+prog.style.width=val+"%";
+per.textContent=Math.floor(val)+"%";
+
+let n=Math.floor(val/(100/messages.length));
+if(n!=idx&&n<messages.length){
+idx=n;
+stat.textContent=messages[idx];
+}
+
+if(val>=100){
+clearInterval(int);
+setTimeout(()=>{
+screen.classList.add("fade-out");
+setTimeout(()=>{
+screen.style.display="none";
+main.style.display="block";
+document.body.style.overflow="auto";
+initScrollRevealRigid();
+},1000);
+},500);
+}
+},200);
+}
+
+window.onload=()=>{
+createParticles();
+startLoading();
+};
+
+/* MENU */
+const toggle=document.getElementById("menu-toggle");
+const nav=document.querySelector("nav");
+const icon=toggle.querySelector("i");
+
+toggle.onclick=()=>{
+nav.classList.toggle("active");
+document.body.classList.toggle("menu-open");
+icon.classList.toggle("fa-xmark");
+icon.classList.toggle("fa-bars");
+};
+
+/* SLIDER */
+const imgs=document.querySelectorAll(".hero img");
+const dotsC=document.querySelector(".dots");
+let cur=0;
+
+imgs.forEach((_,i)=>{
+let d=document.createElement("div");
+d.className="dot"+(i==0?" active":"");
+d.onclick=()=>go(i);
+dotsC.appendChild(d);
+});
+const dots=document.querySelectorAll(".dot");
+
+function go(i){
+imgs[cur].classList.remove("active");
+dots[cur].classList.remove("active");
+cur=i;
+imgs[cur].classList.add("active");
+dots[cur].classList.add("active");
+}
+setInterval(()=>go((cur+1)%imgs.length),4000);
+
+/* BOTÃO TOPO */
+const btn=document.getElementById("scrollTopBtn");
+window.onscroll=()=>btn.style.display=window.scrollY>300?"block":"none";
+btn.onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
+
+/* SCROLL PROGRESSIVO RÍGIDO */
+function initScrollRevealRigid(){
+const sections=document.querySelectorAll("section");
+let lastRevealed=-1;
+
+window.addEventListener("scroll",()=>{
+sections.forEach((sec,i)=>{
+if(i>lastRevealed){
+const rect=sec.getBoundingClientRect();
+if(rect.top < window.innerHeight - 100){ // começa aparecer 100px antes
+sec.classList.add("visible");
+lastRevealed=i; // nunca remove, só avança
+}
+}
+});
+});
+}
+</script>
+
+</body>
+</html>
